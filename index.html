@@ -2873,8 +2873,8 @@
 <script defer src="https://events.vercount.one/js"></script>
 <script>
   (function () {
-    const BASE_PV = 442; // 原本累積的總觀看數
-    const BASE_UV = 300; // 原本累積的訪客數（可依需求微調）
+    const BASE_PV = 701; // 校正為昨日累計 702（扣除 Vercount 今日初始 1 次）
+    const BASE_UV = 506; // 校正為昨日累計 507（扣除 Vercount 今日初始 1 次）
 
     const rawPvEl = document.getElementById('vercount_value_site_pv');
     const rawUvEl = document.getElementById('vercount_value_site_uv');
@@ -2888,15 +2888,14 @@
       if (!isNaN(uv) && showUvEl) showUvEl.textContent = (BASE_UV + uv).toLocaleString();
     }
 
-    // 監聽 Vercount 回傳數字後立即加上基準值顯示
     const observer = new MutationObserver(syncCounter);
     if (rawPvEl) observer.observe(rawPvEl, { childList: true, characterData: true, subtree: true });
     if (rawUvEl) observer.observe(rawUvEl, { childList: true, characterData: true, subtree: true });
 
-    // 防呆保底：若超過 4 秒仍未收到外部回應，直接顯示基準數字，不卡在 --
+    // 防呆保底：若超過 4 秒仍未收到外部回應，直接顯示基準數字
     setTimeout(() => {
-      if (showPvEl && showPvEl.textContent === '--') showPvEl.textContent = BASE_PV.toLocaleString();
-      if (showUvEl && showUvEl.textContent === '--') showUvEl.textContent = BASE_UV.toLocaleString();
+      if (showPvEl && showPvEl.textContent === '--') showPvEl.textContent = (BASE_PV + 1).toLocaleString();
+      if (showUvEl && showUvEl.textContent === '--') showUvEl.textContent = (BASE_UV + 1).toLocaleString();
     }, 4000);
   })();
 </script>
