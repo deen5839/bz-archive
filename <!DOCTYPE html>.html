@@ -1079,14 +1079,17 @@
     </div>
   <!-- ==================== VISITOR COUNTER ==================== -->
         <div class="mt-4 pt-4 border-t border-jet-800 flex flex-wrap items-center justify-center gap-4 text-xs font-condensed tracking-[0.18em] text-zinc-400 uppercase">
-          <span id="busuanzi_container_site_pv" class="inline-flex items-center gap-1.5">
+          <span class="inline-flex items-center gap-1.5">
             <span class="w-2 h-2 rounded-full bg-vermillion inline-block animate-pulse"></span>
-            TOTAL VIEWS // <strong id="busuanzi_value_site_pv" class="text-white font-bold text-sm">--</strong>
+            TOTAL VIEWS // <strong id="custom_site_pv" class="text-white font-bold text-sm">--</strong>
           </span>
           <span class="text-jet-700">|</span>
-          <span id="busuanzi_container_site_uv" class="inline-flex items-center gap-1.5">
-            VISITORS // <strong id="busuanzi_value_site_uv" class="text-vermillion-bright font-bold text-sm">--</strong>
+          <span class="inline-flex items-center gap-1.5">
+            VISITORS // <strong id="custom_site_uv" class="text-vermillion-bright font-bold text-sm">--</strong>
           </span>
+          <!-- 隱藏的 Vercount 原始接收器 -->
+          <span id="vercount_value_site_pv" class="hidden"></span>
+          <span id="vercount_value_site_uv" class="hidden"></span>
         </div>
   </footer>
 
@@ -2867,7 +2870,35 @@
 
     renderVideoWall('ALL');
   </script>
-<script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+<script defer src="https://events.vercount.one/js"></script>
+<script>
+  (function () {
+    const BASE_PV = 701; // 校正為昨日累計 702（扣除 Vercount 今日初始 1 次）
+    const BASE_UV = 506; // 校正為昨日累計 507（扣除 Vercount 今日初始 1 次）
+
+    const rawPvEl = document.getElementById('vercount_value_site_pv');
+    const rawUvEl = document.getElementById('vercount_value_site_uv');
+    const showPvEl = document.getElementById('custom_site_pv');
+    const showUvEl = document.getElementById('custom_site_uv');
+
+    function syncCounter() {
+      const pv = parseInt(rawPvEl?.textContent, 10);
+      const uv = parseInt(rawUvEl?.textContent, 10);
+      if (!isNaN(pv) && showPvEl) showPvEl.textContent = (BASE_PV + pv).toLocaleString();
+      if (!isNaN(uv) && showUvEl) showUvEl.textContent = (BASE_UV + uv).toLocaleString();
+    }
+
+    const observer = new MutationObserver(syncCounter);
+    if (rawPvEl) observer.observe(rawPvEl, { childList: true, characterData: true, subtree: true });
+    if (rawUvEl) observer.observe(rawUvEl, { childList: true, characterData: true, subtree: true });
+
+    // 防呆保底：若超過 4 秒仍未收到外部回應，直接顯示基準數字
+    setTimeout(() => {
+      if (showPvEl && showPvEl.textContent === '--') showPvEl.textContent = (BASE_PV + 1).toLocaleString();
+      if (showUvEl && showUvEl.textContent === '--') showUvEl.textContent = (BASE_UV + 1).toLocaleString();
+    }, 4000);
+  })();
+</script>
 <!-- ==================== GUESTBOOK GOOGLE SHEETS READER ==================== -->
   <script>
     const GUESTBOOK_SHEET_ID = '1Ao_s_iQa0OXGSEW21qskTsoD_ZWBsscl1UsztzW9_8A';
